@@ -24,7 +24,7 @@
         {
           "binding": "DB",
           "database_name": "gdrive-portfolio-catalog",
-          "database_id": "REPLACE_AFTER_wrangler_d1_create",
+          "database_id": "feb67193-258a-4279-b303-0b6ff3aaf25f",
         },
       ],
       "queues": {
@@ -61,7 +61,7 @@
     {
       "binding": "DB",
       "database_name": "gdrive-portfolio-catalog",
-      "database_id": "REPLACE_AFTER_wrangler_d1_create",
+      "database_id": "feb67193-258a-4279-b303-0b6ff3aaf25f",
     },
   ],
   "queues": {

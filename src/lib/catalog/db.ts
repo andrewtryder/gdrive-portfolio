@@ -137,14 +137,24 @@ export async function markMissingPhotosArchived(
     .prepare(`SELECT id FROM photos WHERE archived = 0`)
     .all<{ id: string }>();
 
+  const statements = [];
   let archived = 0;
+  const now = new Date().toISOString();
   for (const row of rows.results ?? []) {
     if (!activeIds.has(row.id)) {
-      await db
-        .prepare(`UPDATE photos SET archived = 1, synced_at = ? WHERE id = ?`)
-        .bind(new Date().toISOString(), row.id)
-        .run();
+      statements.push(
+        db
+          .prepare(`UPDATE photos SET archived = 1, synced_at = ? WHERE id = ?`)
+          .bind(now, row.id)
+      );
       archived++;
+    }
+  }
+
+  if (statements.length > 0) {
+    const batchSize = 100;
+    for (let i = 0; i < statements.length; i += batchSize) {
+      await db.batch(statements.slice(i, i + batchSize));
     }
   }
 
