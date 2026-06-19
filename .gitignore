@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+dist/
+admin/dist/
+coverage/
+*.log
+.DS_Store
+
+# Export artifacts
+*.zip
+v0-export/
+
+# EV-specific internal docs
+docs/internal/

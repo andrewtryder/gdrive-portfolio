@@ -1,0 +1,89 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gdrive-portfolio-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "env": {
+    "local": {
+      "vars": {
+        "GOOGLE_DRIVE_FOLDER_ID": "REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID",
+        "API_SECRET": "dev-api-secret-change-me",
+        "ADMIN_API_SECRET": "dev-admin-secret-change-me",
+        "DISABLE_AUTH": "true",
+        "WORKER_PUBLIC_ORIGIN": "http://localhost:8787",
+        "R2_PUBLIC_BASE_URL": "",
+      },
+      "r2_buckets": [
+        {
+          "binding": "RENDERS",
+          "bucket_name": "gdrive-portfolio-renders",
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "gdrive-portfolio-catalog",
+          "database_id": "REPLACE_AFTER_wrangler_d1_create",
+        },
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "JOBS",
+            "queue": "gdrive-portfolio-jobs",
+          },
+        ],
+        "consumers": [
+          {
+            "queue": "gdrive-portfolio-jobs",
+            "max_concurrency": 1,
+            "max_batch_size": 1,
+          },
+        ],
+      },
+      "assets": {
+        "directory": "./admin/dist",
+        "binding": "ASSETS",
+      },
+    },
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "r2_buckets": [
+    {
+      "binding": "RENDERS",
+      "bucket_name": "gdrive-portfolio-renders",
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gdrive-portfolio-catalog",
+      "database_id": "REPLACE_AFTER_wrangler_d1_create",
+    },
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "gdrive-portfolio-jobs",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "gdrive-portfolio-jobs",
+        "max_concurrency": 1,
+        "max_batch_size": 1,
+      },
+    ],
+  },
+  "triggers": {
+    "crons": ["0 6 * * *"],
+  },
+  "assets": {
+    "directory": "./admin/dist",
+    "binding": "ASSETS",
+  },
+}
