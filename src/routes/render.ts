@@ -39,6 +39,7 @@ renderRoutes.post("/v1/photos/:id/render", requireAuth("apiOrAdmin"), async (c) 
     );
     return c.json(result);
   } catch (err: unknown) {
+    console.error("Render error:", err);
     const message = err instanceof Error ? err.message : String(err);
     return c.json({ error: message }, 500);
   }
