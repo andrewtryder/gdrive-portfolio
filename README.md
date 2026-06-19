@@ -1,25 +1,57 @@
 # gdrive-portfolio
 
-Google Drive photo catalog and multi-profile render API on Cloudflare Workers.
+An open-source, serverless Google Drive photo catalog and multi-profile image rendering microservice built on Cloudflare Workers, D1, R2, and Queues.
 
-**Google Drive is the source of truth** for originals and shared catalog metadata (tags, sort order, collections). Rendered derivatives live in R2. Esoteric Vernacular and future apps (print shop) consume this API.
+`gdrive-portfolio` turns a Google Drive folder of JPEG originals into a fast, taggable, and auto-derived web catalog API. It uses Google Drive `appProperties` as the source of truth for catalog metadata (tags, sort order, and collections) and stores cached derivatives in Cloudflare R2, exposing an administration interface and a REST API.
 
-## Quick start
+---
 
-```bash
-cd /Users/atr/code/gdrive-portfolio
-nvm use
-npm install
-cp .dev.vars.example .dev.vars   # GCP service account JSON only
-cp .env.example .env             # Cloudflare API token — see docs/SETUP.md
-npm run admin:build
-npm run db:migrate:local
-npm run dev
+## Architecture Overview
+
+```mermaid
+flowchart TD
+  Drive[Google Drive original JPEGs] -->|Sync Metadata| Worker[Cloudflare Worker]
+  Worker -->|Cache Catalog| D1[(D1 SQLite Catalog)]
+  Worker -->|Store Renders| R2([R2 Image Storage])
+  Worker -->|Enqueue Jobs| Queue[[Cloudflare Queue]]
+  Queue -->|Process Jobs| Worker
+  Admin[Admin Console SPA] -->|Manage Tags/Sync| Worker
+  ClientApps[Client Apps / Print Shop] -->|Consume API| Worker
 ```
 
-Open `http://localhost:8787/admin/`. Local dev vars live in `wrangler.jsonc` (`env.local`); `npm run dev` uses that environment. With `DISABLE_AUTH=true` there, the admin UI opens without login.
+- **Google Drive**: The absolute source of truth for original high-resolution JPEGs and shared metadata tags.
+- **D1 Database**: Localized cache of the catalog metadata allowing high-performance pagination, tagging, and querying.
+- **R2 Storage**: Stores the generated responsive image derivatives.
+- **Cloudflare Queues**: Manages background asynchronous rendering jobs and catalog syncs.
+- **Admin Console**: Built-in SPA (React/Vite) located at `/admin` for grid visualization, tagging, and manual job triggering.
 
-## Cloudflare provisioning (first time)
+---
+
+## Quick Start
+
+### 1. Local Setup
+Clone the repository and install the dependencies:
+
+```bash
+nvm use
+npm install
+```
+
+Copy the environment examples:
+```bash
+cp .dev.vars.example .dev.vars   # Holds your Google Service Account JSON
+cp .env.example .env             # Holds Wrangler CLI authentication variables
+```
+
+### 2. Configure Google Cloud Drive Access
+1. Enable the **Google Drive API** in a Google Cloud project.
+2. Create a **Service Account** and download its private key as a JSON file.
+3. Paste the single-line JSON key into `.dev.vars` as `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY`.
+4. In Google Drive, share your original photos folder with the Service Account email as **Editor** (write permissions are required to persist tags/metadata).
+5. Add the `GOOGLE_DRIVE_FOLDER_ID` to your local `.dev.vars` file.
+
+### 3. Provision Cloudflare Resources
+Run wrangler commands to create the database, bucket, and queue:
 
 ```bash
 npx wrangler r2 bucket create gdrive-portfolio-renders
@@ -27,95 +59,85 @@ npx wrangler d1 create gdrive-portfolio-catalog
 npx wrangler queues create gdrive-portfolio-jobs
 ```
 
-Copy the `database_id` from D1 create output into [wrangler.jsonc](wrangler.jsonc), then:
-
+Paste the `database_id` from the D1 creation output into your local `wrangler.jsonc` file, then run:
 ```bash
-npm run db:migrate:local    # local dev
-npm run db:migrate:remote   # production
+npm run db:migrate:local
 ```
 
-Set secrets on the **Worker** (runtime — not the same as the Cloudflare API token):
+### 4. Start the Dev Server
+Build the admin bundle and boot wrangler:
 
 ```bash
-npx wrangler secret put GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY
-npx wrangler secret put GOOGLE_DRIVE_FOLDER_ID
-npx wrangler secret put API_SECRET
-npx wrangler secret put ADMIN_API_SECRET
+npm run admin:build
+npm run dev
 ```
 
-GitHub Actions deploy needs `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`. Full walkthrough: [docs/SETUP.md](docs/SETUP.md).
+Open `http://localhost:8787/admin/` in your browser. Bypassed auth (`DISABLE_AUTH=true`) is active by default in the local environment.
 
-Share your Google Drive photo folder with the service account email (`client_email` in the JSON key) as **Editor** — Viewer is not enough for saving tags/metadata. If the folder is in a **Shared drive**, grant the service account **Content manager** (or Manager) on that drive.
+---
 
-## API
+## Production Deployment
+
+1. Apply migrations to the production D1 database:
+   ```bash
+   npm run db:migrate:remote
+   ```
+2. Upload the secrets to the Cloudflare Worker:
+   ```bash
+   npx wrangler secret put GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY
+   npx wrangler secret put GOOGLE_DRIVE_FOLDER_ID
+   npx wrangler secret put API_SECRET
+   npx wrangler secret put ADMIN_API_SECRET
+   ```
+3. Deploy the worker:
+   ```bash
+   npm run deploy
+   ```
+
+---
+
+## WebAssembly (WASM) & Production Memory Limits
+
+Standard Cloudflare Workers operate under a strict **128 MB memory limit per isolate** which is not configurable. 
+
+> [!WARNING]
+> **WASM Memory Limitations**: 
+> Processing high-resolution images (e.g. 24MP+ JPEGs directly from a camera) in WebAssembly requires decoding the compressed JPEG bytes into raw, uncompressed RGBA pixel buffers in memory. A single 24-megapixel image requires roughly 96MB of raw memory buffer space, which instantly exhausts standard worker memory limits and causes WebAssembly to panic (releasing a `unreachable` exception).
+> 
+> **Workarounds**:
+> - **Pre-scale**: Pre-scale images to smaller sizes (e.g. under 4000px width) before placing them in Google Drive.
+> - **Self-Hosted Container Fallback**: For true production on-demand high-resolution scaling, it is recommended to run a separate Node.js container service utilizing native `Sharp` (which compiles against libvips and streams chunked pixels without loading entire files into memory) and route image processing requests there.
+
+---
+
+## API Routes
 
 | Method | Path                      | Auth         | Description            |
 | ------ | ------------------------- | ------------ | ---------------------- |
-| GET    | `/health`                 | none         | Liveness               |
-| POST   | `/v1/sync`                | Admin bearer | Sync Drive → D1        |
-| GET    | `/v1/photos`              | API bearer   | List catalog           |
-| GET    | `/v1/photos/:id`          | API bearer   | Get one photo          |
-| PATCH  | `/v1/photos/:id/metadata` | Admin bearer | Tags/sort → Drive + D1 |
-| POST   | `/v1/jobs/batch`          | Admin bearer | Enqueue render/metadata/sync jobs |
-| GET    | `/v1/jobs`                | Admin bearer | List recent jobs (admin log)      |
-| GET    | `/v1/jobs/:id`            | Admin bearer | Job detail + log lines            |
-| POST   | `/v1/photos/:id/render`   | API bearer   | Render profile → R2 (sync API)    |
+| GET    | `/health`                 | None         | Health/Liveness status |
+| POST   | `/v1/sync`                | Admin Bearer | Trigger Drive to D1 sync |
+| GET    | `/v1/photos`              | API Bearer   | List photo catalog     |
+| GET    | `/v1/photos/:id`          | API Bearer   | Get photo metadata     |
+| PATCH  | `/v1/photos/:id/metadata` | Admin Bearer | Save tags to Drive & D1|
+| POST   | `/v1/jobs/batch`          | Admin Bearer | Enqueue background jobs|
+| GET    | `/v1/jobs`                | Admin Bearer | List recent job status |
+| GET    | `/v1/jobs/:id`            | Admin Bearer | Fetch job details/logs |
+| POST   | `/v1/photos/:id/render`   | API Bearer   | On-demand render profile|
 
-```bash
-# Health
-curl http://localhost:8787/health
+---
 
-# Sync (admin)
-curl -X POST http://localhost:8787/v1/sync \
-  -H "Authorization: Bearer $ADMIN_API_SECRET"
-
-# List photos
-curl http://localhost:8787/v1/photos \
-  -H "Authorization: Bearer $API_SECRET"
-
-# Render devotional profile (five derivatives → R2)
-curl -X POST http://localhost:8787/v1/photos/<DRIVE_FILE_ID>/render \
-  -H "Authorization: Bearer $API_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"profile":"devotional","destPrefix":"daily/2026-06-07"}'
-```
-
-Renders use `@cf-wasm/photon` (WASM) with the same resize rules as esotericvernacular Sharp (`withoutEnlargement` for heroes/thumb, `cover` for OG). WebP quality is Photon’s default (Sharp used 75); JPEG OG uses quality 85.
-
-## Implementation status
-
-| Phase                      | Status                                                 |
-| -------------------------- | ------------------------------------------------------ |
-| 0 Bootstrap                | Done                                                   |
-| 1 Drive sync + catalog API | Done                                                   |
-| 2 WASM render pipeline     | Done (`@cf-wasm/photon`)                               |
-| 3 Admin UI (full grid/tag) | Done at `/admin` with job queue log panel              |
-| 4 Production deploy        | CI ready; needs GitHub + Cloudflare secrets            |
-
-See [CURSOR.md](CURSOR.md) for the full handoff checklist.
-
-## Related docs
-
-- [docs/SETUP.md](docs/SETUP.md) — **`.dev.vars` vs `.env.local`**, new GCP project, Cloudflare API token & Worker secrets
-- [CURSOR.md](CURSOR.md) — agent handoff guide for continuing in a new Cursor window
-- [docs/SERVICE_SPLIT.md](docs/SERVICE_SPLIT.md) — why this was split from esotericvernacular and how they will integrate later
-
-## Scripts
+## Project Scripts
 
 | Script                      | Purpose                           |
 | --------------------------- | --------------------------------- |
-| `npm run dev`               | Local Worker                      |
-| `npm run deploy`            | Deploy to Cloudflare              |
-| `npm test`                  | Vitest                            |
-| `npm run admin:build`       | Build React admin SPA to `admin/dist` |
-| `npm run admin:dev`         | Vite dev server for admin (proxies API) |
-| `npm run db:migrate:local`  | Apply D1 migrations locally       |
-| `npm run db:migrate:remote` | Apply D1 migrations in production |
+| `npm run dev`               | Start local wrangler dev server   |
+| `npm run deploy`            | Deploy production Cloudflare Worker |
+| `npm test`                  | Run Vitest test suites            |
+| `npm run admin:build`       | Build React admin SPA assets      |
+| `npm run admin:dev`         | Vite development server with proxy|
+| `npm run db:migrate:local`  | Run D1 SQLite migrations locally  |
+| `npm run db:migrate:remote` | Run remote production D1 migrations|
 
-## Source lineage
+## License
 
-Ported from esotericvernacular:
-
-- `lib/google/drive.ts` → `src/lib/drive/auth.ts` + `client.ts`
-- `lib/photos/sync.ts` → `src/lib/catalog/sync.ts`
-- `lib/photos/index.ts` → `src/lib/render/profiles.ts` + `photon.ts` (WASM instead of Sharp)
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
