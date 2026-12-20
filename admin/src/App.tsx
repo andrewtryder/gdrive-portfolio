@@ -22,14 +22,8 @@ import {
 } from "@/lib/api";
 import { PAGE_SIZE } from "@/lib/constants";
 import { photoStatusFromJobs } from "@/lib/photoStatus";
-import {
-  getRenderLinksForPhoto,
-  placeholderThumb,
-} from "@/lib/renderLinks";
-import {
-  matchesLibraryFilter,
-  type LibraryFilter,
-} from "@/lib/statusLabels";
+import { getRenderLinksForPhoto, placeholderThumb } from "@/lib/renderLinks";
+import { matchesLibraryFilter, type LibraryFilter } from "@/lib/statusLabels";
 import type {
   ArchivedFilter,
   DetailPhoto,
@@ -80,7 +74,10 @@ export default function App() {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
 
-  const [toast, setToast] = useState({ message: "", kind: "" as "" | "ok" | "error" });
+  const [toast, setToast] = useState({
+    message: "",
+    kind: "" as "" | "ok" | "error",
+  });
   const [savingMeta, setSavingMeta] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [workerHealthy, setWorkerHealthy] = useState(true);
@@ -101,11 +98,7 @@ export default function App() {
       if (!matchesLibraryFilter(photo.status, photo.tags, libraryFilter))
         return false;
       if (!q) return true;
-      const hay = [
-        photo.filename,
-        photo.status,
-        ...(photo.tags || []),
-      ]
+      const hay = [photo.filename, photo.status, ...(photo.tags || [])]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
@@ -133,9 +126,12 @@ export default function App() {
     ? `${jobs[0].type.replace(/_/g, " ")} · ${formatJobTime(jobs[0].createdAt)}`
     : "";
 
-  const showToast = useCallback((message: string, kind: "" | "ok" | "error" = "") => {
-    setToast({ message, kind });
-  }, []);
+  const showToast = useCallback(
+    (message: string, kind: "" | "ok" | "error" = "") => {
+      setToast({ message, kind });
+    },
+    []
+  );
 
   const refreshPhotos = useCallback(async () => {
     if (loadingRef.current) return;
@@ -347,8 +343,6 @@ export default function App() {
     }
   }
 
-
-
   function lock() {
     clearAdminToken();
     setAuthenticated(false);
@@ -494,8 +488,6 @@ export default function App() {
         photos={gridPhotos}
         onApply={(tags) => void handleBatchAddTags(tags)}
       />
-
-
 
       <Toast
         message={toast.message}

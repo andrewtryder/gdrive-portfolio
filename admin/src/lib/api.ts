@@ -1,8 +1,5 @@
 import { STORAGE_ADMIN } from "./constants";
-import type {
-  JobSummary,
-  PhotoRecord,
-} from "./types";
+import type { JobSummary, PhotoRecord } from "./types";
 
 export function getAdminToken(): string {
   return localStorage.getItem(STORAGE_ADMIN) || "";
@@ -69,9 +66,11 @@ export async function loadPhotos(params: {
     search.set("tag", params.tag);
   }
 
-  const { res, json } = await api<{ photos?: PhotoRecord[]; total?: number; error?: string }>(
-    `/v1/photos?${search}`
-  );
+  const { res, json } = await api<{
+    photos?: PhotoRecord[];
+    total?: number;
+    error?: string;
+  }>(`/v1/photos?${search}`);
   if (!res.ok) {
     throw new Error(json.error || `${res.status} ${res.statusText}`);
   }
@@ -91,9 +90,12 @@ export async function loadJobs(
   return { jobs: json.jobs || [], hasActive: json.hasActive ?? false };
 }
 
-export async function enqueueActions(
-  actions: unknown[]
-): Promise<{ jobs: JobSummary[]; created: number; reused: number; requeued: number }> {
+export async function enqueueActions(actions: unknown[]): Promise<{
+  jobs: JobSummary[];
+  created: number;
+  reused: number;
+  requeued: number;
+}> {
   const { res, json } = await api<{
     jobs?: JobSummary[];
     created?: number;
@@ -135,4 +137,3 @@ export function formatJobTime(iso: string): string {
     second: "2-digit",
   });
 }
-

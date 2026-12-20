@@ -28,7 +28,9 @@ export function TopBar({
         </div>
         <div>
           <div className="console-brand-title">gdrive-portfolio</div>
-          <div className="console-brand-subtitle">Drive-backed image API admin</div>
+          <div className="console-brand-subtitle">
+            Drive-backed image API admin
+          </div>
         </div>
       </div>
 
@@ -41,10 +43,16 @@ export function TopBar({
           {workerHealthy ? "Worker healthy" : "Worker unreachable"}
         </span>
         <button type="button" className="console-btn" onClick={onOpenJobs}>
-          Jobs <span className="console-count">{activeJobCount || jobCount}</span>
+          Jobs{" "}
+          <span className="console-count">{activeJobCount || jobCount}</span>
         </button>
         {showLock && onLock && (
-          <button type="button" className="console-icon-btn" onClick={onLock} title="Lock">
+          <button
+            type="button"
+            className="console-icon-btn"
+            onClick={onLock}
+            title="Lock"
+          >
             ⎋
           </button>
         )}

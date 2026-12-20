@@ -33,7 +33,11 @@ export async function applyMetadataPatch(
     archived: patch.archived !== undefined ? patch.archived : current.archived,
   };
 
-  await updateDriveAppProperties(creds, photoId, serializeAppProperties(merged));
+  await updateDriveAppProperties(
+    creds,
+    photoId,
+    serializeAppProperties(merged)
+  );
 
   const photo = await updatePhotoMetadata(env.DB, photoId, merged);
   return { photo, merged };

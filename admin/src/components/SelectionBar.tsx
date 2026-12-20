@@ -19,13 +19,21 @@ export function SelectionBar({
         <span>{selectedCount}</span> selected
       </strong>
       <div className="console-row">
-        <button type="button" className="console-btn console-btn-primary" onClick={onAddTags}>
+        <button
+          type="button"
+          className="console-btn console-btn-primary"
+          onClick={onAddTags}
+        >
           Add tags
         </button>
         <button type="button" className="console-btn" onClick={onGenerate}>
           Generate sizes
         </button>
-        <button type="button" className="console-btn console-btn-ghost" onClick={onClear}>
+        <button
+          type="button"
+          className="console-btn console-btn-ghost"
+          onClick={onClear}
+        >
           Clear
         </button>
       </div>

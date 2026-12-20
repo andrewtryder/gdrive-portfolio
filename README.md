@@ -30,6 +30,7 @@ flowchart TD
 ## Quick Start
 
 ### 1. Local Setup
+
 Clone the repository and install the dependencies:
 
 ```bash
@@ -38,12 +39,14 @@ npm install
 ```
 
 Copy the environment examples:
+
 ```bash
 cp .dev.vars.example .dev.vars   # Holds your Google Service Account JSON
 cp .env.example .env             # Holds Wrangler CLI authentication variables
 ```
 
 ### 2. Configure Google Cloud Drive Access
+
 1. Enable the **Google Drive API** in a Google Cloud project.
 2. Create a **Service Account** and download its private key as a JSON file.
 3. Paste the single-line JSON key into `.dev.vars` as `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY`.
@@ -51,6 +54,7 @@ cp .env.example .env             # Holds Wrangler CLI authentication variables
 5. Add the `GOOGLE_DRIVE_FOLDER_ID` to your local `.dev.vars` file.
 
 ### 3. Provision Cloudflare Resources
+
 Run wrangler commands to create the database, bucket, and queue:
 
 ```bash
@@ -60,11 +64,13 @@ npx wrangler queues create gdrive-portfolio-jobs
 ```
 
 Paste the `database_id` from the D1 creation output into your local `wrangler.jsonc` file, then run:
+
 ```bash
 npm run db:migrate:local
 ```
 
 ### 4. Start the Dev Server
+
 Build the admin bundle and boot wrangler:
 
 ```bash
@@ -98,13 +104,14 @@ Open `http://localhost:8787/admin/` in your browser. Bypassed auth (`DISABLE_AUT
 
 ## WebAssembly (WASM) & Production Memory Limits
 
-Standard Cloudflare Workers operate under a strict **128 MB memory limit per isolate** which is not configurable. 
+Standard Cloudflare Workers operate under a strict **128 MB memory limit per isolate** which is not configurable.
 
 > [!WARNING]
-> **WASM Memory Limitations**: 
+> **WASM Memory Limitations**:
 > Processing high-resolution images (e.g. 24MP+ JPEGs directly from a camera) in WebAssembly requires decoding the compressed JPEG bytes into raw, uncompressed RGBA pixel buffers in memory. A single 24-megapixel image requires roughly 96MB of raw memory buffer space, which instantly exhausts standard worker memory limits and causes WebAssembly to panic (releasing a `unreachable` exception).
-> 
+>
 > **Workarounds**:
+>
 > - **Pre-scale**: Pre-scale images to smaller sizes (e.g. under 4000px width) before placing them in Google Drive.
 > - **Self-Hosted Container Fallback**: For true production on-demand high-resolution scaling, it is recommended to run a separate Node.js container service utilizing native `Sharp` (which compiles against libvips and streams chunked pixels without loading entire files into memory) and route image processing requests there.
 
@@ -112,31 +119,31 @@ Standard Cloudflare Workers operate under a strict **128 MB memory limit per iso
 
 ## API Routes
 
-| Method | Path                      | Auth         | Description            |
-| ------ | ------------------------- | ------------ | ---------------------- |
-| GET    | `/health`                 | None         | Health/Liveness status |
+| Method | Path                      | Auth         | Description              |
+| ------ | ------------------------- | ------------ | ------------------------ |
+| GET    | `/health`                 | None         | Health/Liveness status   |
 | POST   | `/v1/sync`                | Admin Bearer | Trigger Drive to D1 sync |
-| GET    | `/v1/photos`              | API Bearer   | List photo catalog     |
-| GET    | `/v1/photos/:id`          | API Bearer   | Get photo metadata     |
-| PATCH  | `/v1/photos/:id/metadata` | Admin Bearer | Save tags to Drive & D1|
-| POST   | `/v1/jobs/batch`          | Admin Bearer | Enqueue background jobs|
-| GET    | `/v1/jobs`                | Admin Bearer | List recent job status |
-| GET    | `/v1/jobs/:id`            | Admin Bearer | Fetch job details/logs |
-| POST   | `/v1/photos/:id/render`   | API Bearer   | On-demand render profile|
+| GET    | `/v1/photos`              | API Bearer   | List photo catalog       |
+| GET    | `/v1/photos/:id`          | API Bearer   | Get photo metadata       |
+| PATCH  | `/v1/photos/:id/metadata` | Admin Bearer | Save tags to Drive & D1  |
+| POST   | `/v1/jobs/batch`          | Admin Bearer | Enqueue background jobs  |
+| GET    | `/v1/jobs`                | Admin Bearer | List recent job status   |
+| GET    | `/v1/jobs/:id`            | Admin Bearer | Fetch job details/logs   |
+| POST   | `/v1/photos/:id/render`   | API Bearer   | On-demand render profile |
 
 ---
 
 ## Project Scripts
 
-| Script                      | Purpose                           |
-| --------------------------- | --------------------------------- |
-| `npm run dev`               | Start local wrangler dev server   |
+| Script                      | Purpose                             |
+| --------------------------- | ----------------------------------- |
+| `npm run dev`               | Start local wrangler dev server     |
 | `npm run deploy`            | Deploy production Cloudflare Worker |
-| `npm test`                  | Run Vitest test suites            |
-| `npm run admin:build`       | Build React admin SPA assets      |
-| `npm run admin:dev`         | Vite development server with proxy|
-| `npm run db:migrate:local`  | Run D1 SQLite migrations locally  |
-| `npm run db:migrate:remote` | Run remote production D1 migrations|
+| `npm test`                  | Run Vitest test suites              |
+| `npm run admin:build`       | Build React admin SPA assets        |
+| `npm run admin:dev`         | Vite development server with proxy  |
+| `npm run db:migrate:local`  | Run D1 SQLite migrations locally    |
+| `npm run db:migrate:remote` | Run remote production D1 migrations |
 
 ## License
 

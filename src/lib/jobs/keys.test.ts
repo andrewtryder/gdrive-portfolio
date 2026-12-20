@@ -8,9 +8,9 @@ import {
 
 describe("job idempotency keys", () => {
   it("builds stable render spec keys", () => {
-    expect(renderSpecIdempotencyKey("abc", "devotional", "hero-2560.webp")).toBe(
-      "render:abc:devotional:hero-2560.webp:default"
-    );
+    expect(
+      renderSpecIdempotencyKey("abc", "devotional", "hero-2560.webp")
+    ).toBe("render:abc:devotional:hero-2560.webp:default");
     expect(
       renderSpecIdempotencyKey("abc", "devotional", "thumb.webp", "daily/x")
     ).toBe("render:abc:devotional:thumb.webp:daily/x");

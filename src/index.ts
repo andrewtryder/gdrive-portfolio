@@ -49,7 +49,11 @@ export default {
           })
         );
         // Failures are persisted in D1; ack terminal errors to avoid retry storms.
-        if (job?.status === "error" || job?.status === "ok" || job?.status === "skipped") {
+        if (
+          job?.status === "error" ||
+          job?.status === "ok" ||
+          job?.status === "skipped"
+        ) {
           message.ack();
         } else {
           message.retry();

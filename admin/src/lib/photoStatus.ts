@@ -42,17 +42,14 @@ export function photoStatusFromJobs(
     return "processing";
   }
 
-  const statusJobs = photoJobs.filter((job) =>
-    STATUS_JOB_TYPES.has(job.type)
-  );
+  const statusJobs = photoJobs.filter((job) => STATUS_JOB_TYPES.has(job.type));
 
   if (hasGeneratedOutput(photo, statusJobs)) {
     return "completed";
   }
 
   const sorted = [...statusJobs].sort(
-    (a, b) =>
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
   const latestRenderJob = sorted.find((job) => RENDER_JOB_TYPES.has(job.type));

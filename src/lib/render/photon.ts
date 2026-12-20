@@ -97,13 +97,7 @@ function resizeCover(
   try {
     const x1 = Math.floor((scaledWidth - targetWidth) / 2);
     const y1 = Math.floor((scaledHeight - targetHeight) / 2);
-    return crop(
-      scaled,
-      x1,
-      y1,
-      x1 + targetWidth,
-      y1 + targetHeight
-    );
+    return crop(scaled, x1, y1, x1 + targetWidth, y1 + targetHeight);
   } finally {
     scaled.free();
   }
