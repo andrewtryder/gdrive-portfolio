@@ -30,9 +30,9 @@ export const renderSpecPayloadSchema = z.object({
 
 export const catalogThumbPayloadSchema = z.object({
   photoId: z.string(),
-  profileId: z.enum(["devotional", "print-web", "print-large"]).default(
-    "devotional"
-  ),
+  profileId: z
+    .enum(["devotional", "print-web", "print-large"])
+    .default("devotional"),
   requestOrigin: z.string(),
 });
 

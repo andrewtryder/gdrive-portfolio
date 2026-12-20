@@ -15,9 +15,8 @@ interface SidebarProps {
 }
 
 function countByFilter(photos: GridPhoto[], filter: LibraryFilter): number {
-  return photos.filter((p) =>
-    matchesLibraryFilter(p.status, p.tags, filter)
-  ).length;
+  return photos.filter((p) => matchesLibraryFilter(p.status, p.tags, filter))
+    .length;
 }
 
 export function Sidebar({
@@ -115,7 +114,9 @@ export function Sidebar({
         </div>
         <div className="console-nav-item" style={{ cursor: "default" }}>
           <span>Source</span>
-          <span style={{ color: "var(--ink-3)", fontSize: 12 }}>Google Drive</span>
+          <span style={{ color: "var(--ink-3)", fontSize: 12 }}>
+            Google Drive
+          </span>
         </div>
       </div>
     </aside>

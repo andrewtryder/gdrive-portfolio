@@ -1,22 +1,21 @@
-
-import { useState } from 'react'
-import { ChevronRight, ChevronDown, Images } from 'lucide-react'
-import { PhotoCard } from './PhotoCard'
+import { useState } from "react";
+import { ChevronRight, ChevronDown, Images } from "lucide-react";
+import { PhotoCard } from "./PhotoCard";
 
 interface Photo {
-  id: string
-  filename: string
-  thumbnail?: string
-  status: 'pending' | 'processing' | 'completed' | 'error'
-  tags?: string[]
+  id: string;
+  filename: string;
+  thumbnail?: string;
+  status: "pending" | "processing" | "completed" | "error";
+  tags?: string[];
 }
 
 interface TagDirectoryViewProps {
-  photos: Photo[]
-  onPhotoClick: (photo: Photo) => void
-  selectionMode?: boolean
-  selectedPhotos?: Set<string>
-  onSelectionChange?: (id: string, selected: boolean) => void
+  photos: Photo[];
+  onPhotoClick: (photo: Photo) => void;
+  selectionMode?: boolean;
+  selectedPhotos?: Set<string>;
+  onSelectionChange?: (id: string, selected: boolean) => void;
 }
 
 export function TagDirectoryView({
@@ -26,37 +25,37 @@ export function TagDirectoryView({
   selectedPhotos = new Set(),
   onSelectionChange,
 }: TagDirectoryViewProps) {
-  const [expandedTags, setExpandedTags] = useState<Set<string>>(new Set())
+  const [expandedTags, setExpandedTags] = useState<Set<string>>(new Set());
 
   // Group photos by tags
-  const tagMap = new Map<string, Photo[]>()
-  const untaggedPhotos: Photo[] = []
+  const tagMap = new Map<string, Photo[]>();
+  const untaggedPhotos: Photo[] = [];
 
   photos.forEach((photo) => {
     if (photo.tags && photo.tags.length > 0) {
       photo.tags.forEach((tag) => {
         if (!tagMap.has(tag)) {
-          tagMap.set(tag, [])
+          tagMap.set(tag, []);
         }
-        tagMap.get(tag)!.push(photo)
-      })
+        tagMap.get(tag)!.push(photo);
+      });
     } else {
-      untaggedPhotos.push(photo)
+      untaggedPhotos.push(photo);
     }
-  })
+  });
 
-  const sortedTags = Array.from(tagMap.keys()).sort()
-  const untaggedCount = untaggedPhotos.length
+  const sortedTags = Array.from(tagMap.keys()).sort();
+  const untaggedCount = untaggedPhotos.length;
 
   const toggleTag = (tag: string) => {
-    const newSet = new Set(expandedTags)
+    const newSet = new Set(expandedTags);
     if (newSet.has(tag)) {
-      newSet.delete(tag)
+      newSet.delete(tag);
     } else {
-      newSet.add(tag)
+      newSet.add(tag);
     }
-    setExpandedTags(newSet)
-  }
+    setExpandedTags(newSet);
+  };
 
   return (
     <div className="space-y-4 p-4">
@@ -68,10 +67,10 @@ export function TagDirectoryView({
       {untaggedCount > 0 && (
         <div className="border border-border rounded-lg overflow-hidden">
           <button
-            onClick={() => toggleTag('__untagged__')}
+            onClick={() => toggleTag("__untagged__")}
             className="w-full flex items-center gap-3 p-4 hover:bg-muted transition-colors bg-muted/50"
           >
-            {expandedTags.has('__untagged__') ? (
+            {expandedTags.has("__untagged__") ? (
               <ChevronDown className="size-4" />
             ) : (
               <ChevronRight className="size-4" />
@@ -85,7 +84,7 @@ export function TagDirectoryView({
             </div>
           </button>
 
-          {expandedTags.has('__untagged__') && (
+          {expandedTags.has("__untagged__") && (
             <div className="border-t border-border p-4 bg-background">
               <div className="grid grid-cols-7 gap-4">
                 {untaggedPhotos.map((photo) => (
@@ -108,9 +107,12 @@ export function TagDirectoryView({
 
       {/* Tagged Photos Sections */}
       {sortedTags.map((tag) => {
-        const tagPhotos = tagMap.get(tag) || []
+        const tagPhotos = tagMap.get(tag) || [];
         return (
-          <div key={tag} className="border border-border rounded-lg overflow-hidden">
+          <div
+            key={tag}
+            className="border border-border rounded-lg overflow-hidden"
+          >
             <button
               onClick={() => toggleTag(tag)}
               className="w-full flex items-center gap-3 p-4 hover:bg-muted transition-colors bg-muted/50"
@@ -147,7 +149,7 @@ export function TagDirectoryView({
               </div>
             )}
           </div>
-        )
+        );
       })}
 
       {sortedTags.length === 0 && untaggedCount === 0 && (
@@ -156,5 +158,5 @@ export function TagDirectoryView({
         </div>
       )}
     </div>
-  )
+  );
 }

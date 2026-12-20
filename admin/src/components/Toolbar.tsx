@@ -41,17 +41,29 @@ export function Toolbar({
         <div className="console-toolbar-title">
           <strong>Photo Library</strong>
           <span>
-            {total.toLocaleString()} synced files · {missingCount.toLocaleString()} missing
-            thumbnails on this page
+            {total.toLocaleString()} synced files ·{" "}
+            {missingCount.toLocaleString()} missing thumbnails on this page
           </span>
         </div>
-        <button type="button" className="console-btn console-btn-primary" onClick={onSync}>
+        <button
+          type="button"
+          className="console-btn console-btn-primary"
+          onClick={onSync}
+        >
           Sync Drive
         </button>
-        <button type="button" className="console-btn" onClick={onGenerateMissing}>
+        <button
+          type="button"
+          className="console-btn"
+          onClick={onGenerateMissing}
+        >
           Generate Missing Thumbnails
         </button>
-        <button type="button" className="console-btn console-btn-ghost" onClick={onReload}>
+        <button
+          type="button"
+          className="console-btn console-btn-ghost"
+          onClick={onReload}
+        >
           Reload
         </button>
       </div>

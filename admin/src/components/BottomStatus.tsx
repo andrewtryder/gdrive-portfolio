@@ -24,7 +24,8 @@ export function BottomStatus({
             style={{ color: workerHealthy ? "#4ade80" : "#f87171" }}
           />
           <span>
-            <span className="label">Worker</span> {workerHealthy ? "OK" : "Down"}
+            <span className="label">Worker</span>{" "}
+            {workerHealthy ? "OK" : "Down"}
           </span>
         </span>
         <span className="console-status-item">

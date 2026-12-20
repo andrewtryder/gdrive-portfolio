@@ -91,7 +91,10 @@ export function AddTagsModal({
 
           {filtered.length > 0 && (
             <>
-              <div className="console-section-label" style={{ padding: 0, marginTop: 18 }}>
+              <div
+                className="console-section-label"
+                style={{ padding: 0, marginTop: 18 }}
+              >
                 Suggested
               </div>
               <div className="console-tag-grid">
@@ -110,7 +113,10 @@ export function AddTagsModal({
             </>
           )}
 
-          <div className="console-row" style={{ justifyContent: "flex-end", marginTop: 18 }}>
+          <div
+            className="console-row"
+            style={{ justifyContent: "flex-end", marginTop: 18 }}
+          >
             <button type="button" className="console-btn" onClick={onClose}>
               Cancel
             </button>

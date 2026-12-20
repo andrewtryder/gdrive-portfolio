@@ -39,9 +39,7 @@ export function isLocalDevRequest(c: Context<{ Bindings: Env }>): boolean {
   }
 }
 
-export function isAuthBypassed(
-  c: Context<{ Bindings: Env }>
-): boolean {
+export function isAuthBypassed(c: Context<{ Bindings: Env }>): boolean {
   return isAuthDisabled(c.env) || isLocalDevRequest(c);
 }
 

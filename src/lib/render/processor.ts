@@ -22,10 +22,7 @@ export interface SingleSpecResult {
   contentType: string;
 }
 
-export function resolveRequestOrigin(
-  env: Env,
-  requestOrigin?: string
-): string {
+export function resolveRequestOrigin(env: Env, requestOrigin?: string): string {
   if (requestOrigin) {
     return requestOrigin.replace(/\/$/, "");
   }
@@ -191,7 +188,14 @@ export async function renderPhoto(
       if (cacheStates[index]) {
         continue;
       }
-      await putRenderedSpec(env, photoId, profile, spec, sourceBytes, destPrefix);
+      await putRenderedSpec(
+        env,
+        photoId,
+        profile,
+        spec,
+        sourceBytes,
+        destPrefix
+      );
     }
   }
 

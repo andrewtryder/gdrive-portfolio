@@ -35,10 +35,7 @@ export function PhotoCard({
     >
       <div className={`console-media ${ready ? "ready" : ""}`}>
         <span className="console-thumb-badge">
-          <span
-            className="console-dot"
-            style={{ color: dotColor[status] }}
-          />
+          <span className="console-dot" style={{ color: dotColor[status] }} />
           {statusLabel[status]}
         </span>
         <span className="console-check">✓</span>
@@ -61,7 +58,10 @@ export function PhotoCard({
         <div className="console-tag-row">
           {tags && tags.length > 0 ? (
             tags.slice(0, 3).map((tag, i) => (
-              <span key={tag} className={`console-tag ${i === 0 ? "dark" : ""}`}>
+              <span
+                key={tag}
+                className={`console-tag ${i === 0 ? "dark" : ""}`}
+              >
                 {tag}
               </span>
             ))

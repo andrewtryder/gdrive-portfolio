@@ -88,8 +88,7 @@ export function PhotoDetailModal({
 
   function handleSave() {
     const sortRaw = sortOrder.trim();
-    const parsed =
-      sortRaw === "" ? null : Number.parseInt(sortRaw, 10);
+    const parsed = sortRaw === "" ? null : Number.parseInt(sortRaw, 10);
     if (parsed !== null && !Number.isFinite(parsed)) {
       return;
     }
@@ -119,7 +118,9 @@ export function PhotoDetailModal({
         <div className="flex h-full min-h-0 gap-6">
           <div className="flex w-[420px] shrink-0 flex-col gap-3">
             <div>
-              <h2 className="truncate text-base font-semibold">{photo.filename}</h2>
+              <h2 className="truncate text-base font-semibold">
+                {photo.filename}
+              </h2>
               <p className="truncate font-mono text-xs text-muted-foreground">
                 {photo.id}
               </p>

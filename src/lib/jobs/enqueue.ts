@@ -5,9 +5,19 @@ import {
   resetJobToQueued,
   deleteJobById,
 } from "./db";
-import { buildGenerateImageJobs, resolvePhotoFilename, runJob } from "./handlers";
+import {
+  buildGenerateImageJobs,
+  resolvePhotoFilename,
+  runJob,
+} from "./handlers";
 import { metadataPatchIdempotencyKey, syncCatalogIdempotencyKey } from "./keys";
-import type { JobAction, JobRecord, JobType, QueueMessage, JobPayload } from "./types";
+import type {
+  JobAction,
+  JobRecord,
+  JobType,
+  QueueMessage,
+  JobPayload,
+} from "./types";
 import { resolveRequestOrigin } from "../render/processor";
 
 export interface EnqueueResult {
@@ -37,11 +47,7 @@ async function enqueueOne(
   options?: { reviveStale?: boolean }
 ): Promise<{ job: JobRecord; created: boolean; requeued: boolean }> {
   let existing = await getJobByIdempotencyKey(env.DB, input.idempotencyKey);
-  if (
-    existing &&
-    options?.reviveStale &&
-    isUnstartedQueuedJob(existing)
-  ) {
+  if (existing && options?.reviveStale && isUnstartedQueuedJob(existing)) {
     await deleteJobById(env.DB, existing.id);
     existing = null;
   }
@@ -96,7 +102,11 @@ export async function enqueueActions(
       });
 
       for (const spec of specs) {
-        const { job, created: isNew, requeued: wasRequeued } = await enqueueOne(
+        const {
+          job,
+          created: isNew,
+          requeued: wasRequeued,
+        } = await enqueueOne(
           env,
           {
             type: spec.type,
@@ -121,19 +131,20 @@ export async function enqueueActions(
         action.photoId,
         action.patch
       );
-      const { job, created: isNew, requeued: wasRequeued } = await enqueueOne(
-        env,
-        {
-          type: "metadata_patch",
+      const {
+        job,
+        created: isNew,
+        requeued: wasRequeued,
+      } = await enqueueOne(env, {
+        type: "metadata_patch",
+        photoId: action.photoId,
+        filename,
+        idempotencyKey,
+        payload: {
           photoId: action.photoId,
-          filename,
-          idempotencyKey,
-          payload: {
-            photoId: action.photoId,
-            patch: action.patch,
-          },
-        }
-      );
+          patch: action.patch,
+        },
+      });
       jobs.push(job);
       if (isNew) created++;
       else if (wasRequeued) requeued++;

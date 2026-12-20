@@ -7,11 +7,7 @@ import {
   resolveRequestOrigin,
 } from "../render/processor";
 import { DEVOTIONAL_PROFILE, getRenderProfile } from "../render/profiles";
-import {
-  appendJobLog,
-  markJobFinished,
-  markJobRunning,
-} from "./db";
+import { appendJobLog, markJobFinished, markJobRunning } from "./db";
 import type { JobRecord } from "./types";
 import {
   catalogThumbPayloadSchema,

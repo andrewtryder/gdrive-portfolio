@@ -1,28 +1,27 @@
-
-import { cn } from '@/lib/utils'
-import { ChevronUp, ChevronDown, RefreshCw } from 'lucide-react'
+import { cn } from "@/lib/utils";
+import { ChevronUp, ChevronDown, RefreshCw } from "lucide-react";
 
 interface JobLogEntry {
-  id: string
-  timestamp: string
-  status: 'success' | 'error' | 'warning'
-  message: string
-  details?: string
+  id: string;
+  timestamp: string;
+  status: "success" | "error" | "warning";
+  message: string;
+  details?: string;
 }
 
 interface JobLogDrawerProps {
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
-  entries: JobLogEntry[]
-  onRefresh?: () => void
-  onHide?: () => void
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  entries: JobLogEntry[];
+  onRefresh?: () => void;
+  onHide?: () => void;
 }
 
 const statusDot: Record<string, string> = {
-  success: 'bg-emerald-400',
-  error:   'bg-red-400',
-  warning: 'bg-yellow-400',
-}
+  success: "bg-emerald-400",
+  error: "bg-red-400",
+  warning: "bg-yellow-400",
+};
 
 export function JobLogDrawer({
   isOpen,
@@ -30,7 +29,7 @@ export function JobLogDrawer({
   entries,
   onRefresh,
 }: JobLogDrawerProps) {
-  const errorCount = entries.filter((e) => e.status === 'error').length
+  const errorCount = entries.filter((e) => e.status === "error").length;
 
   return (
     <div className="shrink-0 border-t border-border bg-card">
@@ -40,14 +39,16 @@ export function JobLogDrawer({
         className="flex w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-accent"
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Job log</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Job log
+          </span>
           {entries.length > 0 && (
             <span
               className={cn(
-                'inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold',
+                "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold",
                 errorCount > 0
-                  ? 'bg-red-500/20 text-red-400'
-                  : 'bg-emerald-500/20 text-emerald-400'
+                  ? "bg-red-500/20 text-red-400"
+                  : "bg-emerald-500/20 text-emerald-400"
               )}
             >
               {entries.length}
@@ -57,16 +58,20 @@ export function JobLogDrawer({
         <div className="ml-auto flex items-center gap-2">
           {onRefresh && isOpen && (
             <button
-              onClick={(e) => { e.stopPropagation(); onRefresh() }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onRefresh();
+              }}
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
               <RefreshCw className="size-3" />
             </button>
           )}
-          {isOpen
-            ? <ChevronDown className="size-3.5 text-muted-foreground" />
-            : <ChevronUp className="size-3.5 text-muted-foreground" />
-          }
+          {isOpen ? (
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          ) : (
+            <ChevronUp className="size-3.5 text-muted-foreground" />
+          )}
         </div>
       </button>
 
@@ -74,7 +79,9 @@ export function JobLogDrawer({
       {isOpen && (
         <div className="max-h-44 overflow-y-auto border-t border-border">
           {entries.length === 0 ? (
-            <p className="px-4 py-3 text-xs text-muted-foreground">No jobs recorded yet.</p>
+            <p className="px-4 py-3 text-xs text-muted-foreground">
+              No jobs recorded yet.
+            </p>
           ) : (
             <table className="w-full text-xs">
               <tbody>
@@ -87,10 +94,19 @@ export function JobLogDrawer({
                       {entry.timestamp}
                     </td>
                     <td className="w-6 py-2 pl-2">
-                      <span className={cn('inline-block size-1.5 rounded-full', statusDot[entry.status])} />
+                      <span
+                        className={cn(
+                          "inline-block size-1.5 rounded-full",
+                          statusDot[entry.status]
+                        )}
+                      />
                     </td>
-                    <td className="py-2 pl-2 text-muted-foreground">{entry.message}</td>
-                    <td className="py-2 pl-4 pr-4 font-mono text-muted-foreground/60">{entry.details}</td>
+                    <td className="py-2 pl-2 text-muted-foreground">
+                      {entry.message}
+                    </td>
+                    <td className="py-2 pl-4 pr-4 font-mono text-muted-foreground/60">
+                      {entry.details}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -99,5 +115,5 @@ export function JobLogDrawer({
         </div>
       )}
     </div>
-  )
+  );
 }

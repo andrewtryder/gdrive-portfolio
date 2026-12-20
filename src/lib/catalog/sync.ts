@@ -2,7 +2,7 @@ import type { SyncSummary, PhotoRecord } from "../../types";
 import { getDriveCredential } from "../drive/auth";
 import { listDriveJpegs, parseAppProperties } from "../drive/client";
 import { isCatalogThumbnailUrl } from "../render/profiles";
-import { getPhotoById, markMissingPhotosArchived, upsertPhoto } from "./db";
+import { markMissingPhotosArchived } from "./db";
 
 export async function syncDriveCatalog(
   db: D1Database,

@@ -2,12 +2,12 @@
 
 ## `.dev.vars` vs `.env.local`
 
-| File | Project | Used by |
-|------|---------|---------|
-| **`.dev.vars`** | **gdrive-portfolio** | GCP service account JSON only (Worker local secret) |
-| **`.env`** | **gdrive-portfolio** | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` for Wrangler CLI |
-| **`wrangler.jsonc`** (`env.local.vars` + `account_id`) | **gdrive-portfolio** | Folder ID, API secrets, `DISABLE_AUTH` for `npm run dev` |
-| **`.env.local`** | **esotericvernacular** (Next.js) | Unrelated to this Worker |
+| File                                                   | Project                          | Used by                                                           |
+| ------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------- |
+| **`.dev.vars`**                                        | **gdrive-portfolio**             | GCP service account JSON only (Worker local secret)               |
+| **`.env`**                                             | **gdrive-portfolio**             | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` for Wrangler CLI |
+| **`wrangler.jsonc`** (`env.local.vars` + `account_id`) | **gdrive-portfolio**             | Folder ID, API secrets, `DISABLE_AUTH` for `npm run dev`          |
+| **`.env.local`**                                       | **esotericvernacular** (Next.js) | Unrelated to this Worker                                          |
 
 **Do not put the GCP private key in `wrangler.jsonc`** — it is committed to git. Keep it in `.dev.vars` only.
 
@@ -112,10 +112,10 @@ Used by **you** and **GitHub Actions** to run `wrangler deploy`, create buckets,
 
 **GitHub repository secrets** (for [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)):
 
-| Secret | Value |
-|--------|--------|
-| `CLOUDFLARE_API_TOKEN` | Token from above |
-| `CLOUDFLARE_ACCOUNT_ID` | Account ID |
+| Secret                  | Value            |
+| ----------------------- | ---------------- |
+| `CLOUDFLARE_API_TOKEN`  | Token from above |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID       |
 
 Local: copy [`.env.example`](../.env.example) to `.env` in the project root:
 
@@ -130,14 +130,14 @@ cp .env.example .env
 
 These are **not** the Cloudflare API token. They are secrets **stored on the Worker** and read as `env.*` at runtime.
 
-| Secret | Purpose |
-|--------|---------|
-| `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY` | Full GCP service account JSON |
-| `GOOGLE_DRIVE_FOLDER_ID` | Drive folder ID |
-| `API_SECRET` | Bearer token for read + render API (esotericvernacular) |
-| `ADMIN_API_SECRET` | Bearer token for admin, sync, metadata, jobs |
-| `R2_PUBLIC_BASE_URL` | Optional public base URL for renders (R2 custom domain or r2.dev) |
-| `WORKER_PUBLIC_ORIGIN` | Optional; origin used in job-generated URLs |
+| Secret                             | Purpose                                                           |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY` | Full GCP service account JSON                                     |
+| `GOOGLE_DRIVE_FOLDER_ID`           | Drive folder ID                                                   |
+| `API_SECRET`                       | Bearer token for read + render API (esotericvernacular)           |
+| `ADMIN_API_SECRET`                 | Bearer token for admin, sync, metadata, jobs                      |
+| `R2_PUBLIC_BASE_URL`               | Optional public base URL for renders (R2 custom domain or r2.dev) |
+| `WORKER_PUBLIC_ORIGIN`             | Optional; origin used in job-generated URLs                       |
 
 **Set on production Worker:**
 
@@ -188,17 +188,17 @@ Either:
 
 ## Variable checklist
 
-| Variable | Local | Production |
-|----------|-------|------------|
-| `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY` | `.dev.vars` | `wrangler secret put` |
-| `GOOGLE_DRIVE_FOLDER_ID` | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
-| `API_SECRET` | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
-| `ADMIN_API_SECRET` | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
-| `DISABLE_AUTH` | `wrangler.jsonc` `env.local.vars` | **Never** |
-| `WORKER_PUBLIC_ORIGIN` | `wrangler.jsonc` `env.local.vars` | Optional secret |
-| `R2_PUBLIC_BASE_URL` | `wrangler.jsonc` `env.local.vars` | Optional secret |
-| `CLOUDFLARE_API_TOKEN` | `.env` | GitHub secret |
-| `CLOUDFLARE_ACCOUNT_ID` | `.env` + `wrangler.jsonc` | GitHub secret |
+| Variable                           | Local                             | Production            |
+| ---------------------------------- | --------------------------------- | --------------------- |
+| `GOOGLE_DRIVE_SERVICE_ACCOUNT_KEY` | `.dev.vars`                       | `wrangler secret put` |
+| `GOOGLE_DRIVE_FOLDER_ID`           | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
+| `API_SECRET`                       | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
+| `ADMIN_API_SECRET`                 | `wrangler.jsonc` `env.local.vars` | `wrangler secret put` |
+| `DISABLE_AUTH`                     | `wrangler.jsonc` `env.local.vars` | **Never**             |
+| `WORKER_PUBLIC_ORIGIN`             | `wrangler.jsonc` `env.local.vars` | Optional secret       |
+| `R2_PUBLIC_BASE_URL`               | `wrangler.jsonc` `env.local.vars` | Optional secret       |
+| `CLOUDFLARE_API_TOKEN`             | `.env`                            | GitHub secret         |
+| `CLOUDFLARE_ACCOUNT_ID`            | `.env` + `wrangler.jsonc`         | GitHub secret         |
 
 ---
 

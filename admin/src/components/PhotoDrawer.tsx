@@ -40,7 +40,9 @@ export function PhotoDrawer({
   const [tags, setTags] = useState("");
   const [collections, setCollections] = useState("");
   const [sortOrder, setSortOrder] = useState("");
-  const [linkChecks, setLinkChecks] = useState<Record<string, LinkCheckState>>({});
+  const [linkChecks, setLinkChecks] = useState<Record<string, LinkCheckState>>(
+    {}
+  );
 
   useEffect(() => {
     if (!detailPhoto) return;
@@ -117,7 +119,11 @@ export function PhotoDrawer({
         <div className="console-drawer-section">
           <h3>Bulk actions</h3>
           <div style={{ display: "grid", gap: 8 }}>
-            <button type="button" className="console-btn console-btn-primary" onClick={onAddTags}>
+            <button
+              type="button"
+              className="console-btn console-btn-primary"
+              onClick={onAddTags}
+            >
               Add tags to selection
             </button>
             <button
@@ -206,53 +212,67 @@ export function PhotoDrawer({
         </button>
       </div>
 
-      {detailPhoto?.generatedImages && detailPhoto.generatedImages.length > 0 && (
-        <div className="console-drawer-section">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <h3 style={{ margin: 0 }}>Renditions</h3>
-            <button
-              type="button"
-              className="console-btn console-btn-ghost"
-              style={{ height: 28, fontSize: 11 }}
-              onClick={() => void verifyAllLinks(detailPhoto.generatedImages!)}
+      {detailPhoto?.generatedImages &&
+        detailPhoto.generatedImages.length > 0 && (
+          <div className="console-drawer-section">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 8,
+              }}
             >
-              Verify links
-            </button>
-          </div>
-          {detailPhoto.generatedImages.map((img) => {
-            const state = linkChecks[img.url] ?? "pending";
-            return (
-              <div key={img.name} className="console-rendition">
-                <div>
-                  <strong>{img.name}</strong>
-                  <span>
-                    <span
-                      className="console-link-dot"
-                      style={{ display: "inline-block", marginRight: 6, background: linkDotColor[state] }}
-                    />
-                    {state === "ok"
-                      ? "Available through API"
-                      : state === "missing"
-                        ? "Not generated"
-                        : state === "checking"
-                          ? "Checking…"
-                          : "Pending thumbnail pipeline"}
-                  </span>
+              <h3 style={{ margin: 0 }}>Renditions</h3>
+              <button
+                type="button"
+                className="console-btn console-btn-ghost"
+                style={{ height: 28, fontSize: 11 }}
+                onClick={() =>
+                  void verifyAllLinks(detailPhoto.generatedImages!)
+                }
+              >
+                Verify links
+              </button>
+            </div>
+            {detailPhoto.generatedImages.map((img) => {
+              const state = linkChecks[img.url] ?? "pending";
+              return (
+                <div key={img.name} className="console-rendition">
+                  <div>
+                    <strong>{img.name}</strong>
+                    <span>
+                      <span
+                        className="console-link-dot"
+                        style={{
+                          display: "inline-block",
+                          marginRight: 6,
+                          background: linkDotColor[state],
+                        }}
+                      />
+                      {state === "ok"
+                        ? "Available through API"
+                        : state === "missing"
+                          ? "Not generated"
+                          : state === "checking"
+                            ? "Checking…"
+                            : "Pending thumbnail pipeline"}
+                    </span>
+                  </div>
+                  <a
+                    href={img.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="console-btn"
+                    style={{ height: 28, fontSize: 11, padding: "0 9px" }}
+                  >
+                    Open
+                  </a>
                 </div>
-                <a
-                  href={img.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="console-btn"
-                  style={{ height: 28, fontSize: 11, padding: "0 9px" }}
-                >
-                  Open
-                </a>
-              </div>
-            );
-          })}
-        </div>
-      )}
+              );
+            })}
+          </div>
+        )}
 
       <div className="console-drawer-section">
         <h3>Actions</h3>

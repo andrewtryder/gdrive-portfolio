@@ -38,7 +38,14 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   return (
     <div className="console-auth-screen">
       <div className="console-auth-card">
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            marginBottom: 20,
+          }}
+        >
           <div className="console-brand-mark">
             <img
               src={`${import.meta.env.BASE_URL}gdrive-portfolio-icon.svg`}
